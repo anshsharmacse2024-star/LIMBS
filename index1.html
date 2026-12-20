@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIMBS | Research Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+:root{--navy:#14243a;--blue:#2563eb;--blue2:#1d4ed8;--bg:#f4f7fb;--text:#172033;--muted:#64748b;--line:#e2e8f0;--green:#15803d;--red:#b91c1c;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--text)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.65;cursor:wait}
+.topbar{height:68px;background:var(--navy);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:5}
+.brand{font-size:20px;font-weight:800;letter-spacing:.4px}.brand span{color:#93c5fd}.topright{display:flex;gap:12px;align-items:center;font-size:13px;color:#dbeafe}
+.layout{display:flex;min-height:calc(100vh - 68px)}.sidebar{width:230px;background:#fff;border-right:1px solid var(--line);padding:22px 14px;flex-shrink:0}
+.navbtn{width:100%;border:0;background:transparent;text-align:left;padding:12px 14px;border-radius:9px;color:#475569;margin:3px 0;font-weight:600}.navbtn.active,.navbtn:hover{background:#eff6ff;color:var(--blue)}
+.main{padding:28px;width:100%;max-width:1500px;margin:auto}.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}.pagehead h1{font-size:25px;margin:0 0 6px}.sub{color:var(--muted);font-size:14px}
+.btn{border:0;border-radius:8px;padding:10px 15px;background:var(--blue);color:#fff;font-weight:650}.btn:hover{background:var(--blue2)}.btn.secondary{background:#e8eef7;color:#24364b}.btn.outline{background:white;color:var(--blue);border:1px solid #bfdbfe}.btn.danger{background:#fee2e2;color:#991b1b}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}.card{background:white;border:1px solid var(--line);border-radius:13px;padding:19px;box-shadow:0 2px 8px #0f172a08}.metric-label{font-size:13px;color:var(--muted);font-weight:600}.metric{font-size:30px;font-weight:800;margin-top:8px}.section{background:white;border:1px solid var(--line);border-radius:13px;padding:20px;margin-bottom:18px}.section h2{font-size:17px;margin:0 0 16px}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;min-width:0}.field label{font-size:13px;font-weight:650;color:#334155}.field input,.field select,.field textarea,.search{border:1px solid #cbd5e1;border-radius:8px;padding:10px 11px;background:#fff;min-width:0;width:100%;outline:none}.field input:focus,.field select:focus,.field textarea:focus,.search:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2563eb18}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.full{grid-column:1/-1}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:.35px;background:#f8fafc}tr:hover td{background:#fbfdff}.pill{display:inline-block;border-radius:99px;padding:4px 9px;background:#dcfce7;color:#166534;font-size:11px;font-weight:700}.muted{color:var(--muted)}.notice{padding:12px 14px;border-radius:9px;background:#eff6ff;color:#1e40af;font-size:13px;margin-bottom:16px}.warning{background:#fff7ed;color:#9a3412}.success{background:#f0fdf4;color:#166534}.error{background:#fef2f2;color:#991b1b}.hidden{display:none!important}.empty{padding:24px;text-align:center;color:var(--muted)}.actions{display:flex;gap:8px;align-items:center}.small{font-size:12px}.loginwrap{min-height:calc(100vh - 68px);display:grid;place-items:center;padding:25px}.loginbox{width:min(460px,100%);background:white;border:1px solid var(--line);border-radius:16px;padding:32px;box-shadow:0 12px 40px #0f172a12}.loginbox h1{margin:0 0 8px}.loginbox p{color:var(--muted);line-height:1.5}.toast{position:fixed;right:20px;bottom:20px;z-index:20;padding:13px 17px;border-radius:10px;background:#172033;color:white;box-shadow:0 5px 25px #0002;max-width:420px}.tabbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tab{padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:white;color:#475569}.tab.active{background:#eff6ff;border-color:#bfdbfe;color:var(--blue);font-weight:700}
+.barcode-label{display:inline-flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:1px dashed #94a3b8;border-radius:10px;padding:18px;min-width:300px}.barcode-label svg{max-width:100%;height:auto}.scanner-frame{width:min(100%,620px);margin:0 auto}.scanner-frame video{border-radius:10px}.scan-status{padding:12px;border-radius:9px;background:#eff6ff;color:#1e40af;margin-top:12px;font-size:13px}
+@media print{body *{visibility:hidden!important}#barcodePrintArea,#barcodePrintArea *{visibility:visible!important}#barcodePrintArea{position:absolute!important;left:0;top:0;width:100%;border:0!important;box-shadow:none!important}#barcodePrintArea .barcode-label{border:0!important}}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar{width:190px}.main{padding:18px}}
+@media(max-width:620px){.layout{display:block}.sidebar{width:100%;display:flex;overflow:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.navbtn{white-space:nowrap;width:auto}.main{padding:14px}.grid{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.pagehead{flex-direction:column}.topbar{padding:0 15px}.topright{font-size:11px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">LIMBS <span>RESEARCH PORTAL</span></div>
+  <div class="topright"><span id="userLabel">Not signed in</span><button type="button" id="loginTop" class="btn outline" onclick="login()">Sign in</button><button id="logoutTop" class="btn secondary hidden" onclick="logout()">Log out</button></div>
+</header>
+
+<div id="loginView" class="loginwrap">
+  <div class="loginbox">
+    <div class="brand" style="color:#14243a">LIMBS <span style="color:#2563eb">RESEARCH PORTAL</span></div>
+    <h1 style="margin-top:24px">Research workspace</h1>
+    <p>Sign in with your organization’s Cognito account to manage mouse registrations and research records.</p>
+    <button type="button" id="loginMain" class="btn" style="width:100%;margin:14px 0" onclick="login()">Continue with secure sign-in</button>
+    <div class="notice warning">Demo deployment: do not enter real or sensitive research data until API authentication and access controls have been enabled.</div>
+    <div id="authStatus" class="small muted">Authentication is handled by Amazon Cognito.</div>
+  </div>
+</div>
+
+<div id="appView" class="layout hidden">
+  <aside class="sidebar">
+    <button class="navbtn active" data-page="dashboard" onclick="showPage('dashboard')">▦ &nbsp; Dashboard</button>
+    <button class="navbtn" data-page="mice" onclick="showPage('mice')">🐁 &nbsp; Mice</button>
+    <button class="navbtn" data-page="record" onclick="showPage('record')">＋ &nbsp; Add research record</button>
+    <button class="navbtn" data-page="import" onclick="showPage('import')">⇧ &nbsp; Excel / CSV import</button>
+    <button class="navbtn" data-page="history" onclick="showPage('history')">▤ &nbsp; Mouse history</button>
+    <button class="navbtn" data-page="barcode" onclick="showPage('barcode')">▥ &nbsp; Barcode & scanner</button>
+  </aside>
+  <main class="main">
+    <div id="dashboardPage" class="page">
+      <div class="pagehead"><div><h1>Research dashboard</h1><div class="sub">Overview of registered mice and recorded research activity.</div></div><button class="btn" onclick="loadDashboard()">Refresh data</button></div>
+      <div class="notice warning">Prototype notice: the current Lambda code does not validate Cognito tokens. Keep this deployment to dummy/demo data until the API is secured.</div>
+      <div class="grid">
+        <div class="card"><div class="metric-label">Registered mice</div><div class="metric" id="mouseCount">—</div></div>
+        <div class="card"><div class="metric-label">Records loaded</div><div class="metric" id="recordCount">—</div></div>
+        <div class="card"><div class="metric-label">Active mice</div><div class="metric" id="activeCount">—</div></div>
+        <div class="card"><div class="metric-label">API status</div><div class="metric" id="apiStatus" style="font-size:19px">Not checked</div></div>
+      </div>
+      <div class="section"><h2>Recently registered mice</h2><div id="recentMice" class="tablewrap"><div class="empty">Loading data…</div></div></div>
+      <div class="section">
+        <div class="row" style="justify-content:space-between;margin-bottom:14px">
+          <h2 style="margin:0">Latest 10 research records</h2>
+          <span id="dashboardRecordsLabel" class="small muted">Loading records…</span>
+        </div>
+        <div id="dashboardRecords" class="tablewrap"><div class="empty">Loading research records…</div></div>
+        <div id="dashboardRecordsPager" class="row" style="justify-content:space-between;align-items:center;margin-top:14px"></div>
+      </div>
+    </div>
+
+    <div id="micePage" class="page hidden">
+      <div class="pagehead"><div><h1>Mouse registry</h1><div class="sub">Register and review experimental mouse profiles.</div></div><button class="btn" onclick="showPage('register')">+ Register mouse</button></div>
+      <div class="section"><div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 style="margin:0">Registered mice</h2><input class="search" style="max-width:280px" id="mouseSearch" placeholder="Search mouse, experiment…" oninput="renderMice()"></div><div id="miceTable" class="tablewrap"></div></div>
+    </div>
+
+    <div id="registerPage" class="page hidden">
+      <div class="pagehead"><div><h1>Register a mouse</h1><div class="sub">Create a new mouse profile in the MICE table.</div></div><button class="btn secondary" onclick="showPage('mice')">Back to mice</button></div>
+      <div class="section"><form id="mouseForm" class="formgrid">
+        <div class="field"><label>Mouse ID *</label><input name="mouse_id" placeholder="e.g. MOUSE-002" required></div>
+        <div class="field"><label>Mouse name</label><input name="name" placeholder="Optional name"></div>
+        <div class="field"><label>Experiment ID</label><input name="experiment_id" placeholder="e.g. EXP-002"></div>
+        <div class="field"><label>Protocol</label><input name="protocol" placeholder="e.g. Protocol-A"></div>
+        <div class="full"><button class="btn" type="submit">Register mouse</button></div>
+      </form></div>
+    </div>
+
+    <div id="recordPage" class="page hidden">
+      <div class="pagehead"><div><h1>Add research record</h1><div class="sub">Record a dated observation for a registered mouse.</div></div></div>
+      <div class="section"><form id="recordForm" class="formgrid">
+        <div class="field"><label>Mouse ID *</label><select name="mouse_id" id="recordMouse" required><option value="">Select a mouse</option></select></div>
+        <div class="field"><label>Date *</label><input type="date" name="date" id="recordDate" required></div>
+        <div class="field"><label>Experiment ID</label><input name="experiment_id" id="recordExperiment"></div>
+        <div class="field"><label>Protocol</label><input name="protocol" id="recordProtocol"></div>
+        <div class="field"><label>Dose / treatment</label><input name="dose" placeholder="Enter dose or treatment"></div>
+        <div class="field"><label>Result</label><input name="result" placeholder="e.g. Pending review"></div>
+        <div class="field full"><label>Observation</label><textarea name="observation" rows="4" placeholder="Enter research observation"></textarea></div>
+        <div class="full"><button class="btn" type="submit">Save research record</button></div>
+      </form></div>
+    </div>
+
+    <div id="importPage" class="page hidden">
+      <div class="pagehead"><div><h1>Excel / CSV import</h1><div class="sub">Upload a spreadsheet and import up to 100 records per request.</div></div></div>
+      <div class="section">
+        <div class="notice">For Excel imports, use two worksheets: <b>MICE</b> (mouse registrations) and <b>DAILY_RECORDS</b> (research observations). MICE requires <b>mouse_id</b>; DAILY_RECORDS requires <b>mouse_id</b> and <b>date</b>. CSV files are supported for DAILY_RECORDS only.</div>
+        <div class="row"><button class="btn outline" onclick="downloadTemplate()">Download two-sheet Excel template</button><span class="muted small">.xlsx, .xls and .csv supported</span></div>
+        <div class="field" style="margin-top:18px"><label>Select spreadsheet</label><input type="file" id="importFile" accept=".xlsx,.xls,.csv"></div>
+        <div id="importPreview" class="tablewrap"></div>
+        <div class="row" style="margin-top:15px"><button class="btn" id="importButton" onclick="importRows()" disabled>Import records</button><span id="importStatus" class="small muted"></span></div>
+      </div>
+    </div>
+
+    <div id="barcodePage" class="page hidden">
+      <div class="pagehead"><div><h1>Barcode & camera scanner</h1><div class="sub">Generate printable Code 128 labels and scan mouse IDs using your camera.</div></div></div>
+      <div class="section">
+        <h2>Generate mouse barcode</h2>
+        <div class="row">
+          <div class="field" style="flex:1;min-width:230px;margin:0">
+            <label>Select mouse</label>
+            <select id="barcodeMouse"><option value="">Select a registered mouse</option></select>
+          </div>
+          <button class="btn" type="button" onclick="generateMouseBarcode()">Generate barcode</button>
+          <button class="btn outline" type="button" onclick="printMouseBarcode()" id="printBarcodeButton" disabled>Print label</button>
+        </div>
+        <div id="barcodePrintArea" style="margin-top:18px">
+          <div id="barcodeLabel" class="barcode-label hidden">
+            <div style="font-weight:800;letter-spacing:.4px">LIMBS RESEARCH PORTAL</div>
+            <svg id="mouseBarcodeSvg"></svg>
+            <div id="barcodeMouseText" style="font-size:16px;font-weight:800"></div>
+            <div id="barcodeMouseName" class="small muted"></div>
+          </div>
+        </div>
+        <div class="small muted" style="margin-top:10px">Barcode value is the unique Mouse ID (Code 128). Keep the printed label attached to the correct cage or approved sample container.</div>
+      </div>
+      <div class="section">
+        <h2>Scan a mouse barcode</h2>
+        <p class="muted small">Allow camera access when prompted. Use the rear camera on a phone when available, and keep the barcode well lit and in focus.</p>
+        <div class="row" style="margin-bottom:12px">
+          <button class="btn" id="startScannerButton" type="button" onclick="startBarcodeScanner()">Start camera</button>
+          <button class="btn secondary" id="stopScannerButton" type="button" onclick="stopBarcodeScanner()" disabled>Stop camera</button>
+        </div>
+        <div class="scanner-frame"><div id="barcodeReader"></div></div>
+        <div id="scanStatus" class="scan-status" role="status">Camera is not running.</div>
+      </div>
+    </div>
+
+    <div id="historyPage" class="page hidden">
+      <div class="pagehead"><div><h1>Mouse research history</h1><div class="sub">View the profile and records for a selected mouse.</div></div></div>
+      <div class="section"><div class="row"><div class="field" style="flex:1;min-width:220px;margin:0"><label>Select mouse</label><select id="historyMouse"><option value="">Select a mouse</option></select></div><button class="btn" style="align-self:end" onclick="loadHistory()">Load history</button></div></div>
+      <div id="historyResult"></div>
+    </div>
+  </main>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const CONFIG = {
+  apiBase: "https://y2eq2nw7htguitbwfuh2qrepvy0qtler.lambda-url.ap-southeast-2.on.aws",
+  cognitoDomain: "https://ap-southeast-2u9vmqnwr8.auth.ap-southeast-2.amazoncognito.com",
+  clientId: "2opr3qmp1o23s94cv05uegq555",
+  redirectUri: "https://incredible-sprite-a9cba1.netlify.app/"
+};
+let mice = [], pendingMice = [], pendingRows = [], accessToken = null, idToken = null;
+let dashboardAllRecords = [], dashboardRecordsPage = 1;
+let barcodeScanner = null, barcodeScannerRunning = false;
+const DASHBOARD_RECORDS_PAGE_SIZE = 10;
+const $ = id => document.getElementById(id);
+function toast(msg, bad=false){const el=$("toast");el.textContent=msg;el.classList.remove("hidden");el.style.background=bad?"#991b1b":"#172033";setTimeout(()=>el.classList.add("hidden"),4200)}
+function b64url(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+async function sha256(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s))}
+async function login(){
+  const buttons = [$("loginTop"), ...document.querySelectorAll("#loginView button")];
+  buttons.forEach(button => { if (button) button.disabled = true; });
+  $("authStatus").textContent = "Connecting securely to Amazon Cognito…";
+  try {
+    if (!window.isSecureContext || !window.crypto || !window.crypto.subtle) {
+      throw new Error("Secure browser access is required. Open this site using its HTTPS Netlify URL.");
+    }
+    const verifierBytes = crypto.getRandomValues(new Uint8Array(32));
+    const verifier = b64url(verifierBytes);
+    sessionStorage.setItem("limbs_pkce_verifier", verifier);
+    const challenge = b64url(await sha256(verifier));
+
+    const authorizeUrl = new URL("/oauth2/authorize", CONFIG.cognitoDomain);
+    authorizeUrl.searchParams.set("client_id", CONFIG.clientId);
+    authorizeUrl.searchParams.set("response_type", "code");
+    authorizeUrl.searchParams.set("scope", "openid email");
+    authorizeUrl.searchParams.set("redirect_uri", CONFIG.redirectUri);
+    authorizeUrl.searchParams.set("code_challenge_method", "S256");
+    authorizeUrl.searchParams.set("code_challenge", challenge);
+
+    // Navigate in the same tab so the PKCE verifier remains available in sessionStorage.
+    window.location.assign(authorizeUrl.toString());
+  } catch (error) {
+    console.error("LIMBS sign-in error:", error);
+    $("authStatus").textContent = "Could not start sign-in: " + error.message;
+    toast("Could not start sign-in: " + error.message, true);
+    buttons.forEach(button => { if (button) button.disabled = false; });
+  }
+}
+async function handleCallback(){
+  const params=new URLSearchParams(location.search), code=params.get("code"), err=params.get("error_description")||params.get("error");
+  if(err){$("authStatus").textContent="Sign-in error: "+err;return}
+  if(!code)return;
+  const verifier=sessionStorage.getItem("limbs_pkce_verifier");
+  if(!verifier){$("authStatus").textContent="Login session expired. Please sign in again.";return}
+  try{
+    const body=new URLSearchParams({grant_type:"authorization_code",client_id:CONFIG.clientId,code,redirect_uri:CONFIG.redirectUri,code_verifier:verifier});
+    const r=await fetch(CONFIG.cognitoDomain+"/oauth2/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body});
+    const t=await r.json();if(!r.ok)throw new Error(t.error_description||t.error||"Token exchange failed");
+    accessToken=t.access_token;idToken=t.id_token;sessionStorage.setItem("limbs_id_token",idToken);sessionStorage.setItem("limbs_access_token",accessToken);
+    sessionStorage.removeItem("limbs_pkce_verifier");history.replaceState({},document.title,location.pathname);
+  }catch(e){$("authStatus").textContent="Could not complete sign-in: "+e.message;toast(e.message,true)}
+}
+function logout(){
+  sessionStorage.removeItem("limbs_id_token");sessionStorage.removeItem("limbs_access_token");
+  const u=new URL(CONFIG.cognitoDomain+"/logout");u.searchParams.set("client_id",CONFIG.clientId);u.searchParams.set("logout_uri",CONFIG.redirectUri);location.href=u.toString();
+}
+function setSignedIn(on){
+  $("loginView").classList.toggle("hidden",on);$("appView").classList.toggle("hidden",!on);
+  $("loginTop").classList.toggle("hidden",on);$("logoutTop").classList.toggle("hidden",!on);
+  $("userLabel").textContent=on?"Authenticated session":"Not signed in";
+  if(on){showPage("dashboard");loadDashboard()}
+}
+async function api(path, method = "GET", payload = null) {
+  // The current demo Lambda API does not validate Cognito tokens.
+  // Do not send an Authorization header until token validation is enabled
+  // on the backend and the Lambda Function URL CORS settings allow it.
+  const options = { method, headers: {} };
+
+  // Only send Content-Type when a JSON request body is present.
+  // This avoids an unnecessary CORS preflight for GET requests.
+  if (payload !== null) {
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(payload);
+  }
+
+  let response;
+  try {
+    response = await fetch(
+      CONFIG.apiBase.replace(/\/$/, "") + "/" + String(path).replace(/^\//, ""),
+      options
+    );
+  } catch (error) {
+    throw new Error(
+      "Could not reach the API. Check the Lambda Function URL CORS settings: " +
+      "allow origin https://incredible-sprite-a9cba1.netlify.app, " +
+      "methods GET, POST, OPTIONS, and header Content-Type. " +
+      "Browser detail: " + (error.message || "Network or CORS error")
+    );
+  }
+
+  let data;
+  const responseText = await response.text();
+
+  try {
+    data = responseText ? JSON.parse(responseText) : {};
+  } catch {
+    throw new Error(
+      "API returned a non-JSON response (HTTP " + response.status + "): " +
+      responseText.slice(0, 250)
+    );
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      data.error || data.message || data.Message ||
+      ("API error " + response.status)
+    );
+  }
+
+  // Support Lambda proxy responses where the JSON is inside body.
+  if (data.body && typeof data.body === "string") {
+    try {
+      return JSON.parse(data.body);
+    } catch {
+      // Keep the original response if body is not JSON.
+    }
+  }
+
+  return data;
+}
+function showPage(name){
+  if (name !== "barcode" && barcodeScannerRunning) stopBarcodeScanner();
+  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+  const page=$(name+"Page");if(page)page.classList.remove("hidden");
+  document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+  if(name==="mice")loadMice();
+  if(name==="record"||name==="history"||name==="barcode")refreshMouseSelects();
+  if(name==="barcode")refreshBarcodeMouseSelect();
+}
+async function loadMice(){
+  try{const d=await api("/mice");mice=d.mice||[];renderMice();refreshMouseSelects()}
+  catch(e){$("miceTable").innerHTML='<div class="notice error">'+escapeHtml(e.message)+'</div>'}
+}
+function renderMice(){
+  const q=($("mouseSearch")?.value||"").toLowerCase();
+  const list=mice.filter(m=>[m.mouse_id,m.name,m.experiment_id,m.protocol].join(" ").toLowerCase().includes(q));
+  $("miceTable").innerHTML=list.length?`<table><thead><tr><th>Mouse ID</th><th>Name</th><th>Experiment</th><th>Protocol</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody>${list.map(m=>`<tr><td><b>${escapeHtml(m.mouse_id)}</b></td><td>${escapeHtml(m.name||"—")}</td><td>${escapeHtml(m.experiment_id||"—")}</td><td>${escapeHtml(m.protocol||"—")}</td><td><span class="pill">${escapeHtml(m.status||"Unknown")}</span></td><td>${escapeHtml((m.created_at||"").slice(0,10)||"—")}</td><td><div class="actions"><button class="btn outline small" onclick="openHistory('${encodeURIComponent(m.mouse_id)}')">History</button><button class="btn secondary small" onclick="openBarcode('${encodeURIComponent(m.mouse_id)}')">Barcode</button></div></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No mice found. Register your first mouse.</div>';
+}
+function refreshMouseSelects(){
+  const opts='<option value="">Select a mouse</option>'+mice.map(m=>`<option value="${escapeHtml(m.mouse_id)}">${escapeHtml(m.mouse_id)}${m.name?" — "+escapeHtml(m.name):""}</option>`).join("");
+  ["recordMouse","historyMouse","barcodeMouse"].forEach(id=>{if($(id)){const old=$(id).value;$(id).innerHTML=opts;$(id).value=old}});
+}
+function refreshBarcodeMouseSelect(){
+  const select=$("barcodeMouse");
+  if(!select)return;
+  const current=select.value;
+  select.innerHTML='<option value="">Select a registered mouse</option>'+mice.map(m=>
+    `<option value="${escapeHtml(m.mouse_id)}">${escapeHtml(m.mouse_id)}${m.name?" — "+escapeHtml(m.name):""}</option>`
+  ).join("");
+  if(mice.some(m=>m.mouse_id===current))select.value=current;
+}
+function generateMouseBarcode(){
+  const id=$("barcodeMouse").value;
+  if(!id){toast("Select a mouse first",true);return}
+  const mouse=mice.find(m=>m.mouse_id===id);
+  if(!mouse){toast("Mouse not found. Refresh the mouse list.",true);return}
+  if(!window.JsBarcode){toast("Barcode generator did not load. Check your internet connection.",true);return}
+  try{
+    JsBarcode("#mouseBarcodeSvg",id,{format:"CODE128",lineColor:"#111827",width:2,height:72,displayValue:false,margin:8});
+    $("barcodeMouseText").textContent=id;
+    $("barcodeMouseName").textContent=mouse.name||"";
+    $("barcodeLabel").classList.remove("hidden");
+    $("printBarcodeButton").disabled=false;
+  }catch(error){toast("Could not generate barcode: "+error.message,true)}
+}
+function printMouseBarcode(){
+  if($("barcodeLabel").classList.contains("hidden")){toast("Generate a barcode first",true);return}
+  window.print();
+}
+async function startBarcodeScanner(){
+  if(!window.Html5Qrcode){$("scanStatus").textContent="Camera scanner library did not load. Check your internet connection.";toast("Scanner library unavailable",true);return}
+  if(!window.isSecureContext){$("scanStatus").textContent="Camera access requires HTTPS. Open the Netlify HTTPS website.";toast("Camera scanning requires HTTPS",true);return}
+  if(barcodeScannerRunning)return;
+  try{
+    barcodeScanner=new Html5Qrcode("barcodeReader",{formatsToSupport:[Html5QrcodeSupportedFormats.CODE_128],verbose:false});
+    const cameras=await Html5Qrcode.getCameras();
+    if(!cameras.length)throw new Error("No camera was found on this device.");
+    const preferred=cameras.find(camera=>/back|rear|environment/i.test(camera.label))||cameras[cameras.length-1];
+    await barcodeScanner.start(
+      preferred.id,
+      {fps:10,qrbox:{width:320,height:130},aspectRatio:1.777778},
+      decodedText=>handleBarcodeScan(decodedText),
+      ()=>{}
+    );
+    barcodeScannerRunning=true;
+    $("startScannerButton").disabled=true;
+    $("stopScannerButton").disabled=false;
+    $("scanStatus").textContent="Camera is active. Point it at a Code 128 mouse barcode.";
+  }catch(error){
+    barcodeScanner=null;
+    $("scanStatus").textContent="Could not start camera: "+(error.message||error);
+    toast("Camera error: "+(error.message||error),true);
+  }
+}
+async function stopBarcodeScanner(){
+  if(barcodeScanner){
+    try{if(barcodeScannerRunning)await barcodeScanner.stop();}catch(error){console.warn("Scanner stop:",error)}
+    try{await barcodeScanner.clear();}catch(error){console.warn("Scanner clear:",error)}
+  }
+  barcodeScanner=null;
+  barcodeScannerRunning=false;
+  if($("startScannerButton"))$("startScannerButton").disabled=false;
+  if($("stopScannerButton"))$("stopScannerButton").disabled=true;
+  if($("scanStatus"))$("scanStatus").textContent="Camera is not running.";
+}
+function extractScannedMouseId(decodedText){
+  const raw=String(decodedText||"").trim().toUpperCase();
+  // Accept the exact Mouse ID, or extract it if a scanner returns extra descriptive text.
+  const match=raw.match(/\bMOUSE[-_ ]?\d+\b/);
+  return match ? match[0].replace(/[ _]/g,"-") : raw;
+}
+
+async function handleBarcodeScan(decodedText){
+  const mouseId=extractScannedMouseId(decodedText);
+  if(!mouseId){
+    $("scanStatus").textContent="No Mouse ID was found in the scanned barcode.";
+    return;
+  }
+  // Look up the scanned ID directly in the API. This avoids relying on a stale
+  // browser-side mouse list and loads the full server-side history for that mouse.
+  $("scanStatus").textContent=`Barcode read: ${mouseId}. Looking up complete mouse history…`;
+  try{
+    const data=await api("/mice/"+encodeURIComponent(mouseId));
+    const actualId=(data.mouse&&data.mouse.mouse_id)||mouseId;
+    await stopBarcodeScanner();
+    showPage("history");
+    await loadHistory(actualId);
+    $("scanStatus").textContent=`Successfully loaded ${actualId} and its research history.`;
+    toast(`Mouse history loaded: ${actualId}`);
+  }catch(error){
+    $("scanStatus").textContent=`Could not find ${mouseId}: ${error.message}`;
+    toast(`Mouse lookup failed: ${error.message}`,true);
+  }
+}
+
+function renderDashboardRecords(){
+  const total = dashboardAllRecords.length;
+  const pageCount = Math.max(1, Math.ceil(total / DASHBOARD_RECORDS_PAGE_SIZE));
+  dashboardRecordsPage = Math.min(Math.max(1, dashboardRecordsPage), pageCount);
+
+  const start = (dashboardRecordsPage - 1) * DASHBOARD_RECORDS_PAGE_SIZE;
+  const pageRecords = dashboardAllRecords.slice(start, start + DASHBOARD_RECORDS_PAGE_SIZE);
+
+  $("dashboardRecordsLabel").textContent = total
+    ? `Showing ${start + 1}–${start + pageRecords.length} of ${total} record(s)`
+    : "0 records";
+
+  $("dashboardRecords").innerHTML = pageRecords.length
+    ? `<table>
+        <thead><tr><th>Date</th><th>Mouse ID</th><th>Experiment</th><th>Protocol</th><th>Dose / treatment</th><th>Observation</th><th>Result</th></tr></thead>
+        <tbody>${pageRecords.map(r => `<tr>
+          <td>${escapeHtml(r.date || "—")}</td>
+          <td><b>${escapeHtml(r.mouse_id || "—")}</b></td>
+          <td>${escapeHtml(r.experiment_id || "—")}</td>
+          <td>${escapeHtml(r.protocol || "—")}</td>
+          <td>${escapeHtml(r.dose || "—")}</td>
+          <td style="white-space:normal;min-width:180px;max-width:320px">${escapeHtml(r.observation || "—")}</td>
+          <td>${escapeHtml(r.result || "—")}</td>
+        </tr>`).join("")}</tbody>
+      </table>`
+    : '<div class="empty">No research records found yet.</div>';
+
+  $("dashboardRecordsPager").innerHTML = total > DASHBOARD_RECORDS_PAGE_SIZE
+    ? `<span class="small muted">Page ${dashboardRecordsPage} of ${pageCount}</span>
+       <div class="row" style="gap:8px">
+         <button class="btn secondary" type="button" onclick="changeDashboardRecordsPage(-1)" ${dashboardRecordsPage === 1 ? "disabled" : ""}>Previous</button>
+         <button class="btn" type="button" onclick="changeDashboardRecordsPage(1)" ${dashboardRecordsPage === pageCount ? "disabled" : ""}>Next</button>
+       </div>`
+    : "";
+}
+
+function changeDashboardRecordsPage(direction){
+  const pageCount = Math.max(1, Math.ceil(dashboardAllRecords.length / DASHBOARD_RECORDS_PAGE_SIZE));
+  dashboardRecordsPage = Math.min(pageCount, Math.max(1, dashboardRecordsPage + direction));
+  renderDashboardRecords();
+}
+
+async function loadDashboard(){
+  try{
+    const d = await api("/dashboard");
+    const mouseData = await api("/mice");
+    mice = mouseData.mice || [];
+
+    $("mouseCount").textContent = d.registered_mice ?? mice.length;
+    $("activeCount").textContent = d.active_mice ?? mice.filter(m => (m.status || "").toLowerCase() === "active").length;
+    $("apiStatus").textContent = "Connected";
+    $("apiStatus").style.color = "#15803d";
+    renderMice();
+    refreshMouseSelects();
+
+    const recent = (d.recent_mice || mice).slice(0, 8);
+    $("recentMice").innerHTML = recent.length
+      ? `<table><thead><tr><th>Mouse ID</th><th>Name</th><th>Experiment</th><th>Protocol</th><th>Status</th></tr></thead><tbody>${recent.map(m=>`<tr><td><b>${escapeHtml(m.mouse_id)}</b></td><td>${escapeHtml(m.name||"—")}</td><td>${escapeHtml(m.experiment_id||"—")}</td><td>${escapeHtml(m.protocol||"—")}</td><td><span class="pill">${escapeHtml(m.status||"Unknown")}</span></td></tr>`).join("")}</tbody></table>`
+      : '<div class="empty">No mice registered yet.</div>';
+
+    // Fetch each mouse's records using the existing GET /mice/{mouse_id} route.
+    const historyResults = await Promise.allSettled(
+      mice.map(m => api("/mice/" + encodeURIComponent(m.mouse_id)))
+    );
+    const allRecords = [];
+    historyResults.forEach(result => {
+      if (result.status === "fulfilled" && Array.isArray(result.value.records)) {
+        allRecords.push(...result.value.records);
+      } else if (result.status === "rejected") {
+        console.warn("Could not load one mouse history:", result.reason);
+      }
+    });
+
+    allRecords.sort((a, b) => {
+      const dateCompare = String(b.date || "").localeCompare(String(a.date || ""));
+      if (dateCompare !== 0) return dateCompare;
+      return String(b.created_at || "").localeCompare(String(a.created_at || ""));
+    });
+
+    dashboardAllRecords = allRecords;
+    dashboardRecordsPage = 1;
+    $("recordCount").textContent = d.records_loaded ?? allRecords.length;
+    renderDashboardRecords();
+
+    if (historyResults.every(result => result.status === "rejected") && mice.length) {
+      $("dashboardRecords").insertAdjacentHTML("beforeend",
+        '<div class="notice warning" style="margin-top:12px">Mouse records could not be loaded. Check that the Lambda GET /mice/{mouse_id} route is deployed.</div>');
+    }
+  }catch(e){
+    $("apiStatus").textContent="Unavailable";
+    $("apiStatus").style.color="#b91c1c";
+    $("recentMice").innerHTML='<div class="notice error">'+escapeHtml(e.message)+'</div>';
+    $("dashboardRecords").innerHTML='<div class="notice error">'+escapeHtml(e.message)+'</div>';
+    toast("Dashboard/API error: "+e.message,true);
+  }
+}
+$("mouseForm").addEventListener("submit",async e=>{
+  e.preventDefault();const f=new FormData(e.target),data=Object.fromEntries(f.entries());
+  try{const d=await api("/mice","POST",data);toast(d.message||"Mouse registered");e.target.reset();await loadMice();await loadDashboard();showPage("barcode");$("barcodeMouse").value=String(data.mouse_id||"").trim().toUpperCase();generateMouseBarcode()}
+  catch(err){toast(err.message,true)}
+});
+$("recordForm").addEventListener("submit",async e=>{
+  e.preventDefault();const data=Object.fromEntries(new FormData(e.target).entries());
+  try{const d=await api("/records","POST",data);toast(d.message||"Record saved");e.target.reset();$("recordDate").value=new Date().toISOString().slice(0,10);refreshMouseSelects();await loadDashboard()}
+  catch(err){toast(err.message,true)}
+});
+$("recordMouse").addEventListener("change",()=>{const m=mice.find(x=>x.mouse_id===$("recordMouse").value);if(m){$("recordExperiment").value=m.experiment_id||"";$("recordProtocol").value=m.protocol||""}});
+$("barcodeMouse").addEventListener("change",()=>{if($("barcodeMouse").value)generateMouseBarcode();else{$("barcodeLabel").classList.add("hidden");$("printBarcodeButton").disabled=true}});
+function openHistory(id){showPage("history");$("historyMouse").value=decodeURIComponent(id);loadHistory()}
+function openBarcode(id){showPage("barcode");$("barcodeMouse").value=decodeURIComponent(id);generateMouseBarcode()}
+async function loadHistory(mouseIdOverride){
+  const id=mouseIdOverride||$("historyMouse").value;if(!id){toast("Select a mouse first",true);return}
+  $("historyMouse").value=id;
+  $("historyResult").innerHTML='<div class="empty">Loading complete mouse history…</div>';
+  try{
+    const d=await api("/mice/"+encodeURIComponent(id));
+    const m=d.mouse||{},rs=Array.isArray(d.records)?d.records:[];
+    rs.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.created_at||"").localeCompare(String(a.created_at||"")));
+    const registered=m.created_at?new Date(m.created_at).toLocaleString():"Not available in mouse record";
+    const doseRows=rs.filter(r=>String(r.dose||"").trim()!=="");
+    $("historyResult").innerHTML=`
+      <div class="section">
+        <h2>Mouse profile</h2>
+        <div class="row" style="justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+          <div><b style="font-size:20px">${escapeHtml(m.mouse_id||id)}</b><div class="muted small">${escapeHtml(m.name||"Unnamed mouse")}</div></div>
+          <span class="pill">${escapeHtml(m.status||"Unknown")}</span>
+        </div>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:16px">
+          <div class="card"><div class="muted small">Registered on</div><b>${escapeHtml(registered)}</b></div>
+          <div class="card"><div class="muted small">Experiment ID</div><b>${escapeHtml(m.experiment_id||"—")}</b></div>
+          <div class="card"><div class="muted small">Protocol</div><b>${escapeHtml(m.protocol||"—")}</b></div>
+          <div class="card"><div class="muted small">Research days / records</div><b>${new Set(rs.map(r=>r.date).filter(Boolean)).size} days / ${rs.length} records</b></div>
+        </div>
+      </div>
+      <div class="section">
+        <h2>Dose / treatment history (${doseRows.length})</h2>
+        ${doseRows.length?`<div class="tablewrap"><table><thead><tr><th>Date given</th><th>Dose / treatment</th><th>Protocol</th><th>Observation</th><th>Result</th></tr></thead><tbody>${doseRows.map(r=>`<tr><td><b>${escapeHtml(r.date||"—")}</b></td><td>${escapeHtml(r.dose||"—")}</td><td>${escapeHtml(r.protocol||"—")}</td><td style="white-space:normal;min-width:180px">${escapeHtml(r.observation||"—")}</td><td>${escapeHtml(r.result||"—")}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No dose or treatment entries have been recorded.</div>'}
+      </div>
+      <div class="section">
+        <h2>Complete day-by-day research history (${rs.length} records)</h2>
+        ${rs.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Experiment</th><th>Protocol</th><th>Dose / treatment</th><th>Observation</th><th>Result</th><th>Record saved at</th></tr></thead><tbody>${rs.map(r=>`<tr><td><b>${escapeHtml(r.date||"—")}</b></td><td>${escapeHtml(r.experiment_id||"—")}</td><td>${escapeHtml(r.protocol||"—")}</td><td>${escapeHtml(r.dose||"—")}</td><td style="white-space:normal;min-width:180px">${escapeHtml(r.observation||"—")}</td><td>${escapeHtml(r.result||"—")}</td><td>${escapeHtml(r.created_at?new Date(r.created_at).toLocaleString():"—")}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No records for this mouse yet.</div>'}
+      </div>`;
+  }catch(e){$("historyResult").innerHTML='<div class="notice error">'+escapeHtml(e.message)+'</div>'}
+}
+$("importFile").addEventListener("change", async e => {
+  pendingMice = [];
+  pendingRows = [];
+  $("importButton").disabled = true;
+  $("importPreview").innerHTML = "";
+  $("importStatus").textContent = "";
+  const file = e.target.files[0];
+  if (!file) return;
+
+  try {
+    const buffer = await file.arrayBuffer();
+
+    if (file.name.toLowerCase().endsWith(".csv")) {
+      pendingRows = parseCSV(new TextDecoder().decode(buffer))
+        .map(normalizeRecordRow)
+        .filter(row => Object.values(row).some(value => String(value).trim() !== ""));
+    } else {
+      if (!window.XLSX) throw new Error("Excel parser did not load. Check your internet connection.");
+      const workbook = XLSX.read(buffer, {type: "array", cellDates: true});
+      const miceName = workbook.SheetNames.find(n => n.trim().toUpperCase() === "MICE");
+      const recordsName = workbook.SheetNames.find(n => n.trim().toUpperCase() === "DAILY_RECORDS");
+
+      if (!miceName && !recordsName) {
+        throw new Error('Workbook must contain a "MICE" and/or "DAILY_RECORDS" worksheet.');
+      }
+      if (miceName) {
+        pendingMice = XLSX.utils.sheet_to_json(workbook.Sheets[miceName], {defval: ""})
+          .map(normalizeMouseRow)
+          .filter(row => Object.values(row).some(value => String(value).trim() !== ""));
+      }
+      if (recordsName) {
+        pendingRows = XLSX.utils.sheet_to_json(workbook.Sheets[recordsName], {defval: "", raw: true})
+          .map(normalizeRecordRow)
+          .filter(row => Object.values(row).some(value => String(value).trim() !== ""));
+      }
+    }
+
+    if (!pendingMice.length && !pendingRows.length) throw new Error("No data rows found.");
+    renderImportPreview();
+    $("importButton").disabled = false;
+  } catch (err) {
+    $("importStatus").textContent = "Could not read file.";
+    toast(err.message, true);
+  }
+});
+
+function normalizeHeaders(row) {
+  const out = {};
+  for (const [key, value] of Object.entries(row)) {
+    out[String(key).trim().toLowerCase().replace(/[\s-]+/g, "_")] = value;
+  }
+  return out;
+}
+
+function normalizeMouseRow(row) {
+  const o = normalizeHeaders(row);
+  return {
+    mouse_id: String(o.mouse_id || "").trim().toUpperCase(),
+    name: String(o.name || "").trim(),
+    experiment_id: String(o.experiment_id || "").trim(),
+    protocol: String(o.protocol || "").trim(),
+    status: String(o.status || "Active").trim() || "Active"
+  };
+}
+
+function normalizeRecordRow(row) {
+  const o = normalizeHeaders(row);
+  let date = o.date ?? "";
+  if (date instanceof Date && !Number.isNaN(date.getTime())) {
+    date = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+  } else if (typeof date === "number" && window.XLSX) {
+    const parsed = XLSX.SSF.parse_date_code(date);
+    if (parsed) date = `${parsed.y}-${String(parsed.m).padStart(2,"0")}-${String(parsed.d).padStart(2,"0")}`;
+  } else if (typeof date === "string") {
+    const value = date.trim();
+    const match = value.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+    if (match) date = `${match[3]}-${match[2].padStart(2,"0")}-${match[1].padStart(2,"0")}`;
+    else date = value.slice(0,10);
+  }
+  return {
+    mouse_id: String(o.mouse_id || "").trim().toUpperCase(),
+    date: String(date).slice(0,10),
+    experiment_id: String(o.experiment_id || "").trim(),
+    protocol: String(o.protocol || "").trim(),
+    dose: String(o.dose || "").trim(),
+    observation: String(o.observation || "").trim(),
+    result: String(o.result || "").trim()
+  };
+}
+
+function renderImportPreview() {
+  const badMice = pendingMice.filter(row => !row.mouse_id).length;
+  const badRecords = pendingRows.filter(row => !row.mouse_id || !row.date).length;
+  let html = "";
+
+  if (pendingMice.length) {
+    html += `<div class="notice ${badMice ? "warning" : "success"}"><b>MICE sheet:</b> ${pendingMice.length} row(s) loaded; ${badMice} missing mouse_id.</div>`;
+    html += `<h3 class="small">Mouse registrations preview</h3><table><thead><tr><th>Mouse ID</th><th>Name</th><th>Experiment</th><th>Protocol</th><th>Status</th></tr></thead><tbody>`;
+    html += pendingMice.slice(0,8).map(r => `<tr><td>${escapeHtml(r.mouse_id)}</td><td>${escapeHtml(r.name||"—")}</td><td>${escapeHtml(r.experiment_id||"—")}</td><td>${escapeHtml(r.protocol||"—")}</td><td>${escapeHtml(r.status)}</td></tr>`).join("");
+    html += `</tbody></table>`;
+  }
+
+  if (pendingRows.length) {
+    html += `<div class="notice ${badRecords ? "warning" : "success"}" style="margin-top:14px"><b>DAILY_RECORDS sheet:</b> ${pendingRows.length} row(s) loaded; ${badRecords} missing mouse_id or date.</div>`;
+    html += `<h3 class="small">Research records preview</h3><table><thead><tr><th>Mouse ID</th><th>Date</th><th>Experiment</th><th>Protocol</th><th>Dose</th><th>Result</th></tr></thead><tbody>`;
+    html += pendingRows.slice(0,8).map(r => `<tr><td>${escapeHtml(r.mouse_id)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.experiment_id)}</td><td>${escapeHtml(r.protocol)}</td><td>${escapeHtml(r.dose)}</td><td>${escapeHtml(r.result)}</td></tr>`).join("");
+    html += `</tbody></table>`;
+  }
+
+  html += `<div class="small muted" style="margin-top:8px">Previewing up to 8 rows from each worksheet. Imports are sent in batches of 100.</div>`;
+  $("importPreview").innerHTML = html;
+  $("importStatus").textContent = `Ready: ${pendingMice.length} mouse(s), ${pendingRows.length} research record(s).`;
+}
+
+function parseCSV(s) {
+  const lines = s.replace(/\r/g,"").split("\n").filter(line => line.trim());
+  if (!lines.length) return [];
+  const parseLine = line => {
+    const values=[]; let value="", quoted=false;
+    for(let i=0;i<line.length;i++){
+      const c=line[i];
+      if(c==='"' && line[i+1]==='"' && quoted){value+='"';i++;}
+      else if(c==='"') quoted=!quoted;
+      else if(c==="," && !quoted){values.push(value);value="";}
+      else value+=c;
+    }
+    values.push(value); return values;
+  };
+  const headers=parseLine(lines[0]);
+  return lines.slice(1).map(line=>{
+    const values=parseLine(line), item={};
+    headers.forEach((header,index)=>item[header]=values[index]??"");
+    return item;
+  });
+}
+
+async function importRows() {
+  if (!pendingMice.length && !pendingRows.length) return;
+  $("importButton").disabled = true;
+  let miceImported=0, miceSkipped=0, recordsImported=0;
+  const errors=[];
+
+  try {
+    // Import mouse profiles first so records can refer to newly imported mouse IDs.
+    for(let i=0;i<pendingMice.length;i+=100){
+      const result=await api("/mice/bulk","POST",{mice:pendingMice.slice(i,i+100)});
+      miceImported += result.imported || 0;
+      miceSkipped += result.already_exists || 0;
+      (result.errors||[]).forEach(error=>errors.push({sheet:"MICE",...error}));
+    }
+
+    for(let i=0;i<pendingRows.length;i+=100){
+      const result=await api("/records/bulk","POST",{records:pendingRows.slice(i,i+100)});
+      recordsImported += result.imported || 0;
+      (result.errors||[]).forEach(error=>errors.push({sheet:"DAILY_RECORDS",...error}));
+    }
+
+    $("importStatus").textContent =
+      `Mice imported: ${miceImported}; existing mice skipped: ${miceSkipped}; records imported: ${recordsImported}; errors: ${errors.length}.`;
+    $("importPreview").insertAdjacentHTML("afterbegin",
+      `<div class="notice ${errors.length?"warning":"success"}">Import finished: ${miceImported} new mouse(s), ${miceSkipped} existing mouse(s) skipped, ${recordsImported} research record(s) imported, ${errors.length} error(s).</div>`);
+
+    if(errors.length){
+      $("importPreview").insertAdjacentHTML("beforeend",
+        `<details style="margin-top:12px"><summary>View row errors</summary><pre style="white-space:pre-wrap">${escapeHtml(JSON.stringify(errors,null,2))}</pre></details>`);
+    }
+
+    await loadDashboard();
+    await loadMice();
+    refreshMouseSelects();
+    toast(`Import complete: ${miceImported} mice and ${recordsImported} records`);
+    pendingMice=[];
+    pendingRows=[];
+  } catch(err) {
+    $("importStatus").textContent="Import stopped: "+err.message;
+    toast(err.message,true);
+  } finally {
+    $("importButton").disabled = !(pendingMice.length || pendingRows.length);
+  }
+}
+
+function downloadTemplate() {
+  if(!window.XLSX){toast("Excel template generator did not load. Check your internet connection.",true);return;}
+  const wb=XLSX.utils.book_new();
+  const miceSheet=XLSX.utils.aoa_to_sheet([
+    ["mouse_id","name","experiment_id","protocol","status"],
+    ["MOUSE-001","Demo Mouse","EXP-001","Protocol-A","Active"],
+    ["MOUSE-002","Second Demo Mouse","EXP-001","Protocol-A","Active"]
+  ]);
+  const recordsSheet=XLSX.utils.aoa_to_sheet([
+    ["mouse_id","date","experiment_id","protocol","dose","observation","result"],
+    ["MOUSE-001","2026-12-20","EXP-001","Protocol-A","Demo","Routine observation","Pending review"],
+    ["MOUSE-002","2026-12-20","EXP-001","Protocol-A","Demo","Example observation","Pending review"]
+  ]);
+  XLSX.utils.book_append_sheet(wb,miceSheet,"MICE");
+  XLSX.utils.book_append_sheet(wb,recordsSheet,"DAILY_RECORDS");
+  XLSX.writeFile(wb,"LIMBS_two_sheet_import_template.xlsx");
+}
+
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+(async()=>{
+  $("recordDate").value=new Date().toISOString().slice(0,10);
+  await handleCallback();
+  idToken=sessionStorage.getItem("limbs_id_token");accessToken=sessionStorage.getItem("limbs_access_token");
+  setSignedIn(!!idToken);
+})();
+</script>
+</body>
+</html>
